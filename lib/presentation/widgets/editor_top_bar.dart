@@ -36,6 +36,7 @@ class EditorTopBar extends StatefulWidget {
     this.onOpenExpPedal,
     this.onOpenDrum,
     this.onOpenIr,
+    this.onOpenNam,
     this.onOpenFirmware,
     this.language,
     this.onLanguageChanged,
@@ -82,6 +83,7 @@ class EditorTopBar extends StatefulWidget {
   final VoidCallback? onOpenExpPedal;
   final VoidCallback? onOpenDrum;
   final VoidCallback? onOpenIr;
+  final VoidCallback? onOpenNam;
   final VoidCallback? onOpenFirmware;
 
   /// Display language and its selector (Software Guide p. 4).
@@ -423,6 +425,12 @@ class _EditorTopBarState extends State<EditorTopBar> {
                   ],
                 ),
               ),
+            ),
+          if (widget.onOpenNam != null)
+            IconButton(
+              tooltip: tr('NAM captures'),
+              onPressed: widget.onOpenNam,
+              icon: const Icon(Icons.memory, size: 18),
             ),
           if (widget.onOpenFirmware != null)
             IconButton(

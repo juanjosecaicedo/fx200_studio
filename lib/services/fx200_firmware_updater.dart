@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'fx200_audio_writer.dart';
 import 'fx200_firmware.dart';
 import 'fx200_opcodes.dart';
 import 'fx200_protocol.dart';
@@ -47,7 +48,17 @@ bool fx200UpdateModeConnected() {
 
 /// Flashes [fileBytes] (an `.fl` already validated with
 /// [Fx200FirmwareImage.parse]) in a background isolate.
-Stream<Fx200UpdateEvent> fx200FlashFirmware(Uint8List fileBytes) {
+Stream<Fx200UpdateEvent> fx200FlashFirmware(Uint8List fileBytes) =>
+    _runInBackground(_updateEntry, fileBytes);
+
+/// Writes [image] (see [fx200RunAudioWrite]) in a background isolate.
+Stream<Fx200UpdateEvent> fx200FlashAudio(Uint8List image) =>
+    _runInBackground(_audioEntry, image);
+
+Stream<Fx200UpdateEvent> _runInBackground(
+  void Function(List<Object>) entry,
+  Uint8List bytes,
+) {
   final controller = StreamController<Fx200UpdateEvent>();
   final port = ReceivePort();
   port.listen((dynamic m) {
@@ -65,9 +76,7 @@ Stream<Fx200UpdateEvent> fx200FlashFirmware(Uint8List fileBytes) {
         controller.close();
     }
   });
-  Isolate.spawn(_updateEntry, <Object>[port.sendPort, fileBytes]).catchError((
-    Object e,
-  ) {
+  Isolate.spawn(entry, <Object>[port.sendPort, bytes]).catchError((Object e) {
     controller.add(Fx200UpdateFinished(error: '$e'));
     port.close();
     controller.close();
@@ -114,12 +123,39 @@ class _SessionPort implements Fx200UpdatePort {
   }
 }
 
-void _updateEntry(List<Object> args) {
-  final out = args[0] as SendPort;
-  final bytes = args[1] as Uint8List;
+void _updateEntry(List<Object> args) => _withPedal(args[0] as SendPort, () {
+  final image = Fx200FirmwareImage.parse(args[1] as Uint8List);
+  return (port, onProgress, onInfo) => fx200RunFirmwareUpdate(
+    port,
+    image,
+    onProgress: onProgress,
+    onDeviceInfo: onInfo,
+  );
+});
+
+void _audioEntry(List<Object> args) => _withPedal(
+  args[0] as SendPort,
+  () =>
+      (port, onProgress, onInfo) => fx200RunAudioWrite(
+        port,
+        args[1] as Uint8List,
+        onProgress: onProgress,
+        onDeviceInfo: onInfo,
+      ),
+);
+
+typedef _PedalJob = void Function(
+  Fx200UpdatePort port,
+  void Function(int done, int total, String step) onProgress,
+  void Function(List<String> info) onInfo,
+);
+
+/// Opens the pedal in update mode, runs the job made by [prepare] (which runs
+/// first, so a bad file never opens the pedal) and reports to [out].
+void _withPedal(SendPort out, _PedalJob Function() prepare) {
   Fx200HidSession? session;
   try {
-    final image = Fx200FirmwareImage.parse(bytes);
+    final job = prepare();
     final opened = Fx200UsbTransport().openHidSession(
       vendorId: fx200UpdateVendorId,
       productId: fx200UpdateProductId,
@@ -141,11 +177,10 @@ void _updateEntry(List<Object> args) {
         'switching the pedal on.',
       );
     }
-    fx200RunFirmwareUpdate(
+    job(
       _SessionPort(session),
-      image,
-      onProgress: (d, t, s) => out.send(<Object>['p', d, t, s]),
-      onDeviceInfo: (info) => out.send(<Object>['i', info]),
+      (d, t, s) => out.send(<Object>['p', d, t, s]),
+      (info) => out.send(<Object>['i', info]),
     );
     out.send(<Object?>['f', null]);
   } catch (e) {

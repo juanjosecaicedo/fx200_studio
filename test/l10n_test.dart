@@ -34,6 +34,19 @@ void main() {
     'Main MCU application',
     'Audio engine (DSP MCU)',
     'Audio resources', 'Factory presets', 'DISPLAY',
+    // audio writer steps and NamCaptureException messages
+    'Empty',
+    'Erasing the audio memory',
+    'Writing the audio memory',
+    'This is not a valid .nam file.',
+    'The capture has an unknown format.',
+    'The capture is empty.',
+    'This capture is not NAM A2. The pedal only runs A2 captures (full or Lite).',
+    'This A2 variant is not supported by the pedal.',
+    'This A2 capture has no Lite version and is too heavy for the pedal.',
+    'The capture must be made at 48000 Hz.',
+    'The capture is damaged.',
+    'The capture is damaged or is not A2-Lite.',
   };
 
   test('every Spanish text belongs to a key used in the UI', () {

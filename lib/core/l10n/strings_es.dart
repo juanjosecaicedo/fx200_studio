@@ -391,4 +391,44 @@ const Map<String, String> stringsEs = <String, String>{
   'The active pedal scene is unknown.':
       'No se sabe qué escena está activa en el pedal.',
   'Pedal scenes: click to play a scene on the pedal (like its footswitches). Edits go to the scene being played and are stored on the pedal with Save. Right-click to copy the sound or compare the scenes': 'Escenas del pedal: haz clic para activar una escena en el pedal (como sus footswitches). Las ediciones van a la escena que suena y se guardan en el pedal con Guardar. Clic derecho para copiar el sonido o comparar las escenas',
+
+  // NAM captures
+  'NAM captures': 'Capturas NAM',
+  'NAM CAPTURES': 'CAPTURAS NAM',
+  'NAM capture': 'Captura NAM',
+  'Empty': 'Vacía',
+  'WRITE': 'GRABAR',
+  'Choose a .nam capture': 'Elegir una captura .nam',
+  'Remove the capture': 'Quitar la captura',
+  'Includes the cabinet: switch the pedal CAB off':
+      'Ya incluye el altavoz: apaga el CAB del pedal',
+  'Could not save the captures: {0}':
+      'No se han podido guardar las capturas: {0}',
+  'This computer has no NAM base for your pedal yet.':
+      'Este ordenador aún no tiene la base NAM de tu pedal.',
+  'The NAM base cannot be used: {0}': 'No se puede usar la base NAM: {0}',
+  'It is made from a copy of your own FX200 with fx200/nam_fijo/exportar_editor.py and goes in {0}': 'Se crea a partir de una copia de tu propia FX200 con fx200/nam_fijo/exportar_editor.py y va en {0}',
+  'Each capture replaces the sound of one AMP model. Only NAM A2 captures work (full or Lite).': 'Cada captura sustituye el sonido de un modelo de AMP. Solo sirven las capturas NAM A2 (completas o Lite).',
+  'These captures are not in the pedal yet: WRITE them.':
+      'Estas capturas todavía no están en el pedal: pulsa GRABAR.',
+  'To write: plug the computer into its charger, turn the external amplifier down, switch the FX200 off for 10 seconds and hold VALUE while switching it on.': 'Para grabar: enchufa el ordenador al cargador, baja el amplificador externo, apaga la FX200 10 segundos y enciéndela con VALUE pulsado.',
+  'This is the pedal the NAM base was copied from, and I will not unplug it or switch it off until it finishes (about 2 minutes).': 'Este es el pedal del que se copió la base NAM, y no lo desconectaré ni lo apagaré hasta que termine (unos 2 minutos).',
+  '{0} · {1} / {2} blocks': '{0} · {1} / {2} bloques',
+  'Captures written. Switch the FX200 off for 10 seconds, switch it on normally and choose one of these AMP models.': 'Capturas grabadas. Apaga la FX200 10 segundos, enciéndela normal y elige uno de estos modelos de AMP.',
+  '{0}\nThe pedal may be silent until a write finishes: switch it off, hold VALUE while switching it on and press RETRY.': '{0}\nEl pedal puede quedar mudo hasta que una grabación termine: apágalo, enciéndelo con VALUE pulsado y pulsa REINTENTAR.',
+  'Erasing the audio memory': 'Borrando la memoria de audio',
+  'Writing the audio memory': 'Grabando la memoria de audio',
+  'This is not a valid .nam file.': 'No es un archivo .nam válido.',
+  'The capture has an unknown format.':
+      'La captura tiene un formato desconocido.',
+  'The capture is empty.': 'La captura está vacía.',
+  'This capture is not NAM A2. The pedal only runs A2 captures (full or Lite).': 'Esta captura no es NAM A2. El pedal solo admite capturas A2 (completas o Lite).',
+  'This A2 variant is not supported by the pedal.':
+      'El pedal no admite esta variante de A2.',
+  'This A2 capture has no Lite version and is too heavy for the pedal.': 'Esta captura A2 no incluye la versión Lite y es demasiado pesada para el pedal.',
+  'The capture must be made at 48000 Hz.':
+      'La captura tiene que estar hecha a 48000 Hz.',
+  'The capture is damaged.': 'La captura está dañada.',
+  'The capture is damaged or is not A2-Lite.':
+      'La captura está dañada o no es A2-Lite.',
 };

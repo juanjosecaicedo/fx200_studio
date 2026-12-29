@@ -22,6 +22,7 @@ import '../widgets/footswitch_dialog.dart';
 import '../widgets/ir_dialog.dart';
 import '../widgets/global_settings_dialog.dart';
 import '../widgets/model_browser.dart';
+import '../widgets/nam_dialog.dart';
 import '../widgets/parameter_panel.dart';
 import '../widgets/preset_sidebar.dart';
 import '../widgets/signal_chain_view.dart';
@@ -268,6 +269,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             onOpenExpPedal: () => showExpPedalDialog(context),
             onOpenDrum: () => showDrumDialog(context),
             onOpenIr: () => showIrDialog(context),
+            onOpenNam: () => showNamDialog(context),
             onOpenFirmware: () => showFirmwareDialog(context),
             language: ref.watch(languageProvider),
             onLanguageChanged: ref.read(languageProvider.notifier).set,
