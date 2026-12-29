@@ -392,7 +392,6 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           ),
           EditorBottomBar(
             bpm: preset.bpm,
-            outputLevelDb: preset.outputLevelDb,
             onBpmChanged: notifier.setBpm,
           ),
         ],

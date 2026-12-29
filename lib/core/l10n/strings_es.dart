@@ -240,6 +240,18 @@ const Map<String, String> stringsEs = <String, String>{
   'The pedal did not send its SYSTEM block or IR list.':
       'El pedal no envió su bloque SYSTEM ni la lista de IR.',
 
+  // Level meters
+  'Measure the input level?': '¿Medir el nivel de entrada?',
+  'The right USB AUDIO channel will carry the DRY guitar and the left one the EFFECTS. The sound of the pedal does not change, but computer recordings will have the dry guitar on the right. You can undo it in SYSTEM > USB AUDIO.': 'El canal derecho de USB AUDIO llevará la guitarra sin efectos (DRY) y el izquierdo, los efectos (EFFECTS). El sonido del pedal no cambia, pero lo que grabes en el ordenador tendrá la guitarra sin efectos a la derecha. Puedes deshacerlo en SYSTEM > USB AUDIO.',
+  'Enable': 'Activar',
+  'Cancel': 'Cancelar',
+  'No reading: the USB audio of the pedal is not available':
+      'Sin lectura: el audio USB del pedal no está disponible',
+  'Click to measure the input level': 'Pulsa para medir el nivel de entrada',
+  'SYSTEM > USB AUDIO sends no EFFECTS channel':
+      'SYSTEM > USB AUDIO no envía ningún canal EFFECTS',
+  '{0} dBFS (USB audio)': '{0} dBFS (audio USB)',
+
   // SYSTEM
   'SYSTEM · GLOBAL SETTINGS': 'SYSTEM · AJUSTES GLOBALES',
   'Connect the FX200 to edit its SYSTEM settings.':

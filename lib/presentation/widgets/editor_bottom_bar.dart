@@ -1,8 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/editor_theme.dart';
 import '../../domain/entities/preset.dart';
 import '../../core/l10n/l10n.dart';
+import '../../services/fx200_level_meter.dart';
+import '../state/device_settings_notifier.dart';
+import '../state/usb_levels_provider.dart';
 
 /// Bottom global control bar: BPM / Tap Tempo and IN/OUT meters.
 ///
@@ -12,12 +16,10 @@ class EditorBottomBar extends StatefulWidget {
   const EditorBottomBar({
     super.key,
     required this.bpm,
-    required this.outputLevelDb,
     required this.onBpmChanged,
   });
 
   final double bpm;
-  final double outputLevelDb;
   final ValueChanged<double> onBpmChanged;
 
   @override
@@ -26,9 +28,6 @@ class EditorBottomBar extends StatefulWidget {
 
 class _EditorBottomBarState extends State<EditorBottomBar> {
   DateTime? _lastTap;
-
-  double get _outLevel =>
-      (((widget.outputLevelDb + 60.0) / 66.0) * 0.72).clamp(0.0, 0.85);
 
   void _handleTapTempo() {
     final now = DateTime.now();
@@ -107,37 +106,129 @@ class _EditorBottomBarState extends State<EditorBottomBar> {
           ),
 
           // IN / OUT Level Meters
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(tr('IN'), style: Theme.of(context).textTheme.labelSmall),
-              const SizedBox(width: 6),
-              _LevelMeterBar(level: 0.0, ext: ext),
-              const SizedBox(width: 12),
-              Text(tr('OUT'), style: Theme.of(context).textTheme.labelSmall),
-              const SizedBox(width: 6),
-              _LevelMeterBar(level: _outLevel, ext: ext),
-            ],
-          ),
+          const _LevelMeters(),
         ],
       ),
     );
   }
 }
 
-class _LevelMeterBar extends StatelessWidget {
-  const _LevelMeterBar({required this.level, required this.ext});
+/// IN / OUT meters fed by the pedal's USB audio. A meter without a real
+/// reading is dimmed and says why instead of showing a made-up level.
+class _LevelMeters extends ConsumerWidget {
+  const _LevelMeters();
 
-  final double level;
-  final FxEditorThemeExtension ext;
+  Future<void> _enableInput(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr('Measure the input level?')),
+        content: Text(
+          tr(
+            'The right USB AUDIO channel will carry the DRY guitar and the left one the EFFECTS. The sound of the pedal does not change, but computer recordings will have the dry guitar on the right. You can undo it in SYSTEM > USB AUDIO.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: Text(tr('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: Text(tr('Enable')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    // Read again: SYSTEM may have changed while the dialog was open.
+    final global = ref.read(deviceSettingsProvider).global;
+    if (global == null) return;
+    ref
+        .read(deviceSettingsProvider.notifier)
+        .updateGlobal(global.withUsbLeftDry(false).withUsbRightDry(true));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final levels = ref.watch(meterLevelsProvider);
+    final measuring = levels.inDb != null || levels.outDb != null;
+    final noReading = tr(
+      'No reading: the USB audio of the pedal is not available',
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LevelMeter(
+          key: const ValueKey('meter_in'),
+          label: tr('IN'),
+          db: levels.inDb,
+          hint: measuring ? tr('Click to measure the input level') : noReading,
+          onTap: measuring && levels.inDb == null
+              ? () => _enableInput(context, ref)
+              : null,
+        ),
+        const SizedBox(width: 12),
+        _LevelMeter(
+          key: const ValueKey('meter_out'),
+          label: tr('OUT'),
+          db: levels.outDb,
+          hint: measuring
+              ? tr('SYSTEM > USB AUDIO sends no EFFECTS channel')
+              : noReading,
+        ),
+      ],
+    );
+  }
+}
+
+class _LevelMeter extends StatelessWidget {
+  const _LevelMeter({
+    super.key,
+    required this.label,
+    required this.db,
+    required this.hint,
+    this.onTap,
+  });
+
+  final String label;
+  final double? db;
+
+  /// Why there is no reading.
+  final String hint;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 96,
-      height: 10,
-      child: CustomPaint(
-        painter: _LevelMeterPainter(level: level, ext: ext),
+    final ext = Theme.of(context).extension<FxEditorThemeExtension>()!;
+    final value = db;
+    const floor = Fx200UsbLevels.floorDb;
+    return Tooltip(
+      message: value == null
+          ? hint
+          : tr('{0} dBFS (USB audio)', [value.round()]),
+      child: InkWell(
+        onTap: onTap,
+        child: Opacity(
+          opacity: value == null ? 0.45 : 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: Theme.of(context).textTheme.labelSmall),
+              const SizedBox(width: 6),
+              SizedBox(
+                width: 96,
+                height: 10,
+                child: CustomPaint(
+                  painter: _LevelMeterPainter(
+                    level: value == null ? 0 : 1 - value / floor,
+                    ext: ext,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -162,9 +253,10 @@ class _LevelMeterPainter extends CustomPainter {
     final activeCount = (level * segments).round().clamp(0, segments);
 
     for (var i = 0; i < activeCount; i++) {
-      final color = i >= 10
+      // 5 dB per segment: amber from -15 dBFS, red from -5 dBFS.
+      final color = i >= 11
           ? ext.meterPeak
-          : (i >= 7 ? ext.meterMid : ext.meterLow);
+          : (i >= 9 ? ext.meterMid : ext.meterLow);
       final rect = Rect.fromLTWH(
         i * (segWidth + 2),
         1.5,

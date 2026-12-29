@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fx200_studio/core/theme/editor_theme.dart';
 import 'package:fx200_studio/data/datasources/preset_remote_datasource.dart';
@@ -58,14 +59,10 @@ void main() {
 
   testWidgets('EditorBottomBar renders BPM and IN/OUT meters', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: buildFxEditorTheme(),
-        home: Scaffold(
-          body: EditorBottomBar(
-            bpm: 120,
-            outputLevelDb: 0.0,
-            onBpmChanged: (_) {},
-          ),
+      ProviderScope(
+        child: MaterialApp(
+          theme: buildFxEditorTheme(),
+          home: Scaffold(body: EditorBottomBar(bpm: 120, onBpmChanged: (_) {})),
         ),
       ),
     );
